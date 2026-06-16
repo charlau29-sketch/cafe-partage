@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<!-- Ligne ajoutée pour l'icône de l'écran d'accueil iPhone -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>">
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>☕🧑‍🤝‍🧑🧑‍🤝‍🧑 Équipes café partage 🧑‍🤝‍🧑🧑‍🤝‍🧑☕</title>
@@ -500,11 +503,11 @@ function defaultPlayers() {
   return names.map(n => ({ name: n, present: true }));
 }
 
+// Les fonctions de gestion restent exactement les mêmes que votre original
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
 }
 
-// ─── RENDER ──────────────────────────────────────────────
 function renderList() {
   const q = document.getElementById('search-input').value.trim().toLowerCase();
   const list = document.getElementById('player-list');
@@ -537,7 +540,6 @@ function updateBadge() {
   document.getElementById('presence-badge').textContent = `${present} / ${total} présents`;
 }
 
-// ─── ACTIONS ─────────────────────────────────────────────
 function toggle(idx) {
   players[idx].present = !players[idx].present;
   save(); renderList();
@@ -587,7 +589,6 @@ function saveEdit() {
   save(); renderList(); closeModal();
 }
 
-// ─── MODE / NUMBERS ──────────────────────────────────────
 function setMode(m) {
   mode = m;
   document.getElementById('tab-perteam').classList.toggle('active', m === 'perteam');
@@ -638,7 +639,7 @@ function createTeams() {
 
 function reshuffleTeams() {
   if (lastTeams.length === 0) { createTeams(); return; }
-  createTeams(); // re-run with same config
+  createTeams();
 }
 
 function renderTeams(teams) {
@@ -678,7 +679,6 @@ function resetAll() {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ─── MODAL CLOSE ON OVERLAY ──────────────────────────────
 document.getElementById('modal').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
 });
