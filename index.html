@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>☕🧑‍🤝‍🧑🧑‍🤝‍🧑 Équipes café partage 🧑‍🤝‍🧑🧑‍🤝‍🧑☕</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F0F4FF;
+    --surface: #FFFFFF;
+    --primary: #4A6CF7;
+    --primary-dark: #3555D4;
+    --accent: #FF6B6B;
+    --text: #1A1F36;
+    --muted: #6B7280;
+    --border: #E2E8F0;
+    --shadow: 0 2px 12px rgba(74,108,247,0.10);
+    --radius: 14px;
+    --team-colors: #4A6CF7, #FF6B6B, #10B981, #F59E0B, #8B5CF6, #EC4899, #06B6D4, #84CC16;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 40px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #4A6CF7 0%, #6A3DE8 100%);
+    color: white;
+    padding: 20px 16px 16px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(74,108,247,0.25);
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  header h1 span { font-size: 20px; margin-right: 6px; }
+  .presence-badge {
+    display: inline-block;
+    margin-top: 6px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 3px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* SECTIONS */
+  .section {
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin: 12px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* SEARCH */
+  .search-wrap { position: relative; }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 14px 10px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--primary); }
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  /* ADD PERSON */
+  .add-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .add-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+  }
+  .add-row input:focus { border-color: var(--primary); }
+  .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-danger { background: var(--accent); color: white; }
+  .btn-outline {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+  }
+
+  /* DESELECT ALL */
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .top-actions button {
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.15s;
+  }
+  .btn-all { background: var(--primary); color: white; }
+  .btn-none { background: #E5E7EB; color: var(--text); }
+
+  /* PLAYER LIST */
+  .player-list { display: flex; flex-direction: column; gap: 7px; max-height: 340px; overflow-y: auto; }
+  .player-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    background: var(--bg);
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .player-item.checked { border-color: var(--primary); background: #EEF2FF; }
+
+  /* Custom checkbox */
+  .player-item input[type=checkbox] { display: none; }
+  .checkmark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: white;
+    background: white;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .player-item.checked .checkmark {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .player-name {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .player-actions { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: var(--border); }
+  .icon-btn.del { color: var(--accent); }
+  .icon-btn.edit { color: var(--primary); }
+
+  /* EDIT INLINE */
+  .player-item input.edit-input {
+    flex: 1;
+    padding: 4px 8px;
+    border: 1.5px solid var(--primary);
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    outline: none;
+    background: white;
+  }
+
+  /* TEAM CONFIG */
+  .mode-tabs {
+    display: flex;
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 3px;
+    margin-bottom: 12px;
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .mode-tab.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 2px 8px rgba(74,108,247,0.3);
+  }
+
+  .number-picker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 4px 0;
+  }
+  .number-picker button {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .number-picker span {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    min-width: 44px;
+    text-align: center;
+  }
+
+  /* ACTION BUTTONS */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .action-grid .btn { font-size: 15px; padding: 13px; border-radius: 12px; }
+  .btn-shuffle { background: linear-gradient(135deg, #4A6CF7, #6A3DE8); color: white; }
+  .btn-reset { background: #F3F4F6; color: var(--muted); font-weight: 700; }
+  .btn-create {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: white;
+    font-size: 16px;
+    padding: 15px;
+  }
+  .btn-copy-result {
+    width: 100%;
+    background: #F3F4F6;
+    color: var(--text);
+    font-size: 14px;
+    margin-top: 10px;
+    padding: 11px;
+  }
+
+  /* TEAMS RESULT */
+  #results-section { display: none; }
+  .teams-grid { display: flex; flex-direction: column; gap: 10px; }
+  .team-card {
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: white;
+  }
+  .team-card h3 {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    opacity: 0.85;
+    margin-bottom: 7px;
+  }
+  .team-members { display: flex; flex-wrap: wrap; gap: 6px; }
+  .member-chip {
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 16px 32px;
+    width: 100%;
+    max-width: 500px;
+  }
+  .modal h2 { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+  .modal input {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  .modal input:focus { border-color: var(--primary); }
+  .modal-btns { display: flex; gap: 8px; }
+  .modal-btns .btn { flex: 1; padding: 13px; font-size: 15px; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+  footer span { color: var(--primary); font-weight: 700; }
+
+  .empty-state {
+    text-align: center;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1><span>☕</span>🧑‍🤝‍🧑🧑‍🤝‍🧑 Équipes café partage 🧑‍🤝‍🧑🧑‍🤝‍🧑☕</h1>
+  <div class="presence-badge" id="presence-badge">0 / 0 présents</div>
+</header>
+
+<!-- SEARCH + ADD -->
+<div class="section">
+  <div class="section-title">Joueurs</div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Rechercher un prénom…" oninput="renderList()">
+  </div>
+  <div class="add-row">
+    <input type="text" id="new-name" placeholder="Nouveau prénom…" onkeydown="if(event.key==='Enter')addPerson()">
+    <button class="btn btn-primary" onclick="addPerson()">+ Ajouter</button>
+  </div>
+</div>
+
+<!-- PLAYER LIST -->
+<div class="section">
+  <div class="top-actions">
+    <button class="btn-all" onclick="selectAll()">✅ Tous</button>
+    <button class="btn-none" onclick="deselectAll()">✕ Aucun</button>
+  </div>
+  <div class="player-list" id="player-list"></div>
+</div>
+
+<!-- TEAM CONFIG -->
+<div class="section">
+  <div class="section-title">Créer les équipes</div>
+
+  <div class="mode-tabs">
+    <div class="mode-tab active" id="tab-perteam" onclick="setMode('perteam')">Par équipe</div>
+    <div class="mode-tab" id="tab-numteams" onclick="setMode('numteams')">Nb d'équipes</div>
+  </div>
+
+  <div id="config-perteam">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;text-align:center;">Personnes par équipe</p>
+    <div class="number-picker">
+      <button onclick="changeVal('perteam',-1)">−</button>
+      <span id="val-perteam">3</span>
+      <button onclick="changeVal('perteam',1)">+</button>
+    </div>
+  </div>
+
+  <div id="config-numteams" style="display:none;">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:8px;text-align:center;">Nombre d'équipes</p>
+    <div class="number-picker">
+      <button onclick="changeVal('numteams',-1)">−</button>
+      <span id="val-numteams">2</span>
+      <button onclick="changeVal('numteams',1)">+</button>
+    </div>
+  </div>
+
+  <div class="action-grid" style="margin-top:14px;">
+    <button class="btn btn-shuffle" onclick="createTeams()">🎲 Brasser</button>
+    <button class="btn btn-shuffle" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9);" onclick="reshuffleTeams()">🔀 Re-brasser</button>
+    <button class="btn btn-create" onclick="createTeams()">✅ Créer les équipes</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="section" id="results-section">
+  <div class="section-title">Équipes 🏆</div>
+  <div class="teams-grid" id="teams-grid"></div>
+  <button class="btn btn-copy-result" onclick="copyTeams()">📋 Copier les équipes</button>
+  <button class="btn btn-reset" style="width:100%;margin-top:8px;" onclick="resetAll()">🔄 Remettre à zéro</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  Créé par <span>Céline D.</span> · 2026
+</footer>
+
+<!-- MODAL EDIT -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>✏️ Modifier le prénom</h2>
+    <input type="text" id="modal-input" placeholder="Nouveau prénom">
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const STORAGE_KEY = 'brasseur_players';
+const TEAM_COLORS = [
+  '#4A6CF7','#FF6B6B','#10B981','#F59E0B',
+  '#8B5CF6','#EC4899','#06B6D4','#84CC16'
+];
+
+let players = [];
+let mode = 'perteam';
+let valPerteam = 3;
+let valNumteams = 2;
+let editIndex = -1;
+let lastTeams = [];
+
+// ─── INIT ────────────────────────────────────────────────
+function init() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { players = JSON.parse(saved); }
+    catch { players = defaultPlayers(); }
+  } else {
+    players = defaultPlayers();
+  }
+  renderList();
+}
+
+function defaultPlayers() {
+  const names = ['Alex','Béatrice','Carlos','Diana','Éric','Fatima',
+    'Gabriel','Hana','Ivan','Julie','Kevin','Laura',
+    'Marc','Nadia','Olivier','Patricia','Quentin','Rania','Samuel','Thalie'];
+  return names.map(n => ({ name: n, present: true }));
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(players));
+}
+
+// ─── RENDER ──────────────────────────────────────────────
+function renderList() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const list = document.getElementById('player-list');
+  const visible = players
+    .map((p, i) => ({ ...p, idx: i }))
+    .filter(p => p.name.toLowerCase().includes(q));
+
+  if (visible.length === 0) {
+    list.innerHTML = '<div class="empty-state">Aucun joueur trouvé.</div>';
+  } else {
+    list.innerHTML = visible.map(p => `
+      <div class="player-item ${p.present ? 'checked' : ''}" id="pi-${p.idx}">
+        <div class="checkmark" onclick="toggle(${p.idx})">${p.present ? '✓' : ''}</div>
+        <input type="checkbox" ${p.present ? 'checked' : ''}>
+        <span class="player-name" onclick="toggle(${p.idx})">${p.name}</span>
+        <div class="player-actions">
+          <button class="icon-btn edit" onclick="openEdit(${p.idx})">✏️</button>
+          <button class="icon-btn del" onclick="deletePerson(${p.idx})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  updateBadge();
+}
+
+function updateBadge() {
+  const total = players.length;
+  const present = players.filter(p => p.present).length;
+  document.getElementById('presence-badge').textContent = `${present} / ${total} présents`;
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────
+function toggle(idx) {
+  players[idx].present = !players[idx].present;
+  save(); renderList();
+}
+
+function selectAll() {
+  players.forEach(p => p.present = true);
+  save(); renderList();
+}
+
+function deselectAll() {
+  players.forEach(p => p.present = false);
+  save(); renderList();
+}
+
+function addPerson() {
+  const input = document.getElementById('new-name');
+  const name = input.value.trim();
+  if (!name) return;
+  players.push({ name, present: true });
+  input.value = '';
+  save(); renderList();
+}
+
+function deletePerson(idx) {
+  if (!confirm(`Supprimer "${players[idx].name}" ?`)) return;
+  players.splice(idx, 1);
+  save(); renderList();
+}
+
+function openEdit(idx) {
+  editIndex = idx;
+  document.getElementById('modal-input').value = players[idx].name;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('modal-input').focus();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editIndex = -1;
+}
+
+function saveEdit() {
+  const val = document.getElementById('modal-input').value.trim();
+  if (!val) return;
+  players[editIndex].name = val;
+  save(); renderList(); closeModal();
+}
+
+// ─── MODE / NUMBERS ──────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  document.getElementById('tab-perteam').classList.toggle('active', m === 'perteam');
+  document.getElementById('tab-numteams').classList.toggle('active', m === 'numteams');
+  document.getElementById('config-perteam').style.display = m === 'perteam' ? 'block' : 'none';
+  document.getElementById('config-numteams').style.display = m === 'numteams' ? 'block' : 'none';
+}
+
+function changeVal(which, delta) {
+  if (which === 'perteam') {
+    valPerteam = Math.max(2, valPerteam + delta);
+    document.getElementById('val-perteam').textContent = valPerteam;
+  } else {
+    valNumteams = Math.max(2, valNumteams + delta);
+    document.getElementById('val-numteams').textContent = valNumteams;
+  }
+}
+
+// ─── TEAMS ───────────────────────────────────────────────
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function createTeams() {
+  const present = shuffle(players.filter(p => p.present));
+  if (present.length < 2) { alert('Il faut au moins 2 joueurs présents.'); return; }
+
+  let teams = [];
+  if (mode === 'perteam') {
+    const size = valPerteam;
+    for (let i = 0; i < present.length; i += size) {
+      teams.push(present.slice(i, i + size));
+    }
+  } else {
+    const n = Math.min(valNumteams, present.length);
+    for (let i = 0; i < n; i++) teams.push([]);
+    present.forEach((p, i) => teams[i % n].push(p));
+  }
+
+  lastTeams = teams;
+  renderTeams(teams);
+}
+
+function reshuffleTeams() {
+  if (lastTeams.length === 0) { createTeams(); return; }
+  createTeams(); // re-run with same config
+}
+
+function renderTeams(teams) {
+  const grid = document.getElementById('teams-grid');
+  const section = document.getElementById('results-section');
+  section.style.display = 'block';
+  section.scrollIntoView({ behavior: 'smooth' });
+
+  grid.innerHTML = teams.map((team, i) => `
+    <div class="team-card" style="background:${TEAM_COLORS[i % TEAM_COLORS.length]};">
+      <h3>Équipe ${i + 1} (${team.length} joueurs)</h3>
+      <div class="team-members">
+        ${team.map(p => `<span class="member-chip">${p.name}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyTeams() {
+  const text = lastTeams.map((team, i) =>
+    `Équipe ${i + 1}: ${team.map(p => p.name).join(', ')}`
+  ).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert('✅ Équipes copiées dans le presse-papier !');
+  }).catch(() => {
+    prompt('Copier ce texte :', text);
+  });
+}
+
+function resetAll() {
+  if (!confirm('Tout remettre à zéro ? Les noms seront conservés.')) return;
+  players.forEach(p => p.present = true);
+  lastTeams = [];
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('search-input').value = '';
+  save(); renderList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─── MODAL CLOSE ON OVERLAY ──────────────────────────────
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+document.getElementById('modal-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') saveEdit();
+  if (e.key === 'Escape') closeModal();
+});
+
+init();
+</script>
+</body>
+</html>
